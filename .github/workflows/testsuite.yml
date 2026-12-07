@@ -134,3 +134,7 @@ jobs:
       #- run: prove -vb t/*.t
       - run: make test
         continue-on-error: true
+      # perl5 core builds with nmake on Windows (GH #35)
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+      - run: perl Makefile.PL MAKE=nmake
+      - run: nmake -nologo -n all
