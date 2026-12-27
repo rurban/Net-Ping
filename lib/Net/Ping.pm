@@ -708,7 +708,7 @@ sub message_type
     unless defined($type);
 
   croak "Supported icmp message type are limited to 'echo' and 'timestamp': '$type' not supported"
-    unless $type =~ /^echo|timestamp$/i;
+    unless $type =~ /^(?:echo|timestamp)$/i;
 
   $self->{message_type} = lc($type);
 }
