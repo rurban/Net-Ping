@@ -15,7 +15,7 @@ BEGIN {
   }
 }
 
-use Test::More tests => 2;
+use Test::More tests => 8;
 BEGIN {use_ok('Net::Ping')};
 
 SKIP: {
@@ -24,4 +24,18 @@ SKIP: {
   skip "no icmp socket: $@", 1
     if $@ =~ /icmp ping requires root privilege|icmp socket error/;
   isa_ok($p, 'Net::Ping', 'object can be instantiated for icmp protocol');
+}
+
+# message_type() only looks at the object, so test it without the socket
+# that new() needs.
+{
+  my $p = bless { proto => "icmp" }, "Net::Ping";
+  for my $type (qw(echo timestamp TimeStamp)) {
+    is(eval { $p->message_type($type) }, lc $type,
+       "message type $type accepted");
+  }
+  for my $type (qw(echoes no_timestamp echo_timestamp)) {
+    eval { $p->message_type($type) };
+    like($@, qr{'$type' not supported}, "message type $type rejected");
+  }
 }
